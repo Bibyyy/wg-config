@@ -5,6 +5,14 @@ set -euo pipefail    # stop at the first error
 cd "$(dirname "$0")" # work from the script's folder
 source ./.env
 
-# With an empty "ip=", DuckDNS detects the IP by itself. Prints OK or KO
-curl -fsS "https://www.duckdns.org/update?domains=$DUCKDNS_DOMAIN&token=$DUCKDNS_TOKEN&ip="
+if [ "$IP_VERSION" = 6 ]; then
+  IPV6=$(curl -6 -fsS ifconfig.me)
+  IP_PARAM="ipv6=$IPV6"
+else
+  # When left empty, DuckDNS detects the IPv4 by itself
+  IP_PARAM="ip="
+fi
+
+# Prints OK or KO
+curl -fsS "https://www.duckdns.org/update?domains=$DUCKDNS_DOMAIN&token=$DUCKDNS_TOKEN&$IP_PARAM"
 echo

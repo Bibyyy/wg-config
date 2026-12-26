@@ -31,7 +31,12 @@ sudo systemctl enable --now wg-quick@wg0
 sudo wg show
 ```
 
-On your router, give the server a fixed local IP and forward **UDP port 51820** to it.
+Then open the port on your router, with one of these:
+
+- in IPv4, give the server a fixed local IP and forward **UDP port 51820** to it
+- in IPv6, allow **UDP port 51820** to the server's IPv6 in the firewall
+
+IPv4 works from more networks, but not if your provider shares your IPv4 (the WAN address of the router differs from `curl -4 ifconfig.me`).
 
 ## 2. Fill in `.env`
 
@@ -54,6 +59,14 @@ Then run `crontab -e` and add this line to update the IP every 5 minutes (adapt 
 
 ```
 */5 * * * * ~/wg-config/duckdns.sh >/dev/null 2>&1
+```
+
+After changing `IP_VERSION`, clear the old address once, then run the script again:
+
+```sh
+source .env
+curl "https://www.duckdns.org/update?domains=$DUCKDNS_DOMAIN&token=$DUCKDNS_TOKEN&clear=true"
+./duckdns.sh
 ```
 
 ## 4. Add a client
