@@ -6,7 +6,7 @@ cd "$(dirname "$0")" # work from the script's folder
 source ./.env
 
 if [ "$IP_VERSION" = 6 ]; then
-  IPV6=$(curl -6 -fsS ifconfig.me)
+  IPV6=$(curl -6 -fsS https://icanhazip.com)
   IP_PARAM="ipv6=$IPV6"
 else
   # When left empty, DuckDNS detects the IPv4 by itself
