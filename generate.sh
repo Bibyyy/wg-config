@@ -18,7 +18,6 @@ CLIENT_NAME=$1
 CLIENT_IP=$2
 # Same number in IPv6, so 10.0.0.2 also gets fd42:42:42::2
 CLIENT_IP6="fd42:42:42::${CLIENT_IP##*.}"
-ALLOWED_IPS="$CLIENT_IP/32,$CLIENT_IP6/128"
 CLIENT_CONF="out/$CLIENT_NAME.conf"
 SERVER_CONF="/etc/wireguard/$WG_INTERFACE.conf"
 
@@ -42,13 +41,13 @@ CLIENT_PUBLIC_KEY=$(echo "$CLIENT_KEY" | wg pubkey)
 
 # 3. Add the client to the server
 # Add it to the running VPN, without a restart
-sudo wg set "$WG_INTERFACE" peer "$CLIENT_PUBLIC_KEY" allowed-ips "$ALLOWED_IPS"
+sudo wg set "$WG_INTERFACE" peer "$CLIENT_PUBLIC_KEY" allowed-ips "$CLIENT_IP/32,$CLIENT_IP6/128"
 # Save it in the config file, to keep it after a reboot
 echo "
 # $CLIENT_NAME
 [Peer]
 PublicKey = $CLIENT_PUBLIC_KEY
-AllowedIPs = $ALLOWED_IPS" | sudo tee -a "$SERVER_CONF" > /dev/null
+AllowedIPs = $CLIENT_IP/32, $CLIENT_IP6/128" | sudo tee -a "$SERVER_CONF" > /dev/null
 
 # 4. Create the client config by replacing the ${...} in the template
 mkdir -p out
